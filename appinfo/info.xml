@@ -6,7 +6,7 @@
 	<summary>Connect to your Grist instance to search for documents and add links via Smart Picker</summary>
 	<description><![CDATA[The Grist integration connects Nextcloud to a self-hosted or vendor-hosted Grist account, providing a 
 	unified search provider and a smart picker component for documents.]]></description>
-	<version>1.0.2</version>
+	<version>1.1.0</version>
 	<licence>AGPL-3.0-or-later</licence>
 	<author mail="jana.peper@nextcloud.com">Jana Peper</author>
 	<namespace>IntegrationGrist</namespace>
@@ -16,7 +16,7 @@
 	<screenshot>https://github.com/nextcloud/integration_grist/raw/main/img/screenshot1.png</screenshot>
 	<screenshot>https://github.com/nextcloud/integration_grist/raw/main/img/screenshot2.png</screenshot>
 	<dependencies>
-		<nextcloud min-version="35" max-version="35"/>
+		<nextcloud min-version="35" max-version="36"/>
 	</dependencies>
 	<settings>
 		<personal>OCA\IntegrationGrist\Settings\Personal</personal>
