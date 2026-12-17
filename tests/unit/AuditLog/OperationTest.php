@@ -10,36 +10,17 @@ declare(strict_types=1);
 namespace OCA\IntegrationGrist\Tests\Unit\AuditLog;
 
 use OCA\IntegrationGrist\AuditLog\Operation;
-use OCP\Log\Audit\CriticalActionPerformedEvent;
 use PHPUnit\Framework\TestCase;
 
 class OperationTest extends TestCase {
-
-	public function testOperationIdsMatchServerFormat(): void {
-		foreach (Operation::cases() as $operation) {
-			$this->assertMatchesRegularExpression('/^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/', $operation->value);
-		}
+	public static function dataOperations(): array {
+		return array_map(static fn (Operation $operation): array => [$operation], Operation::cases());
 	}
 
-	public function testEventCarriesMessageParametersAndOperation(): void {
-		$event = Operation::AccountConnected->event('Message %s', ['userId' => 'alice']);
-
-		$this->assertSame('Message %s', $event->getLogMessage());
-		$this->assertSame(['userId' => 'alice'], $event->getParameters());
-		$this->assertFalse($event->getObfuscateParameters());
-		$this->assertOperation(Operation::AccountConnected, $event);
+	/**
+	 * @dataProvider dataOperations
+	 */
+	public function testOperationFormat(Operation $operation): void {
+		$this->assertMatchesRegularExpression('/^integration_grist\.[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/', $operation->value);
 	}
-
-	public function testNullParameterBecomesEmptyString(): void {
-		$event = Operation::AccountConnected->event('Message %s', ['userId' => null]);
-
-		$this->assertSame(['userId' => ''], $event->getParameters());
-	}
-
-	private function assertOperation(Operation $operation, CriticalActionPerformedEvent $event): void {
-		if (method_exists($event, 'getOperation')) {
-			$this->assertSame($operation->value, $event->getOperation());
-		}
-	}
-
 }

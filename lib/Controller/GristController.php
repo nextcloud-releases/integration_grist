@@ -73,7 +73,7 @@ class GristController extends Controller {
 		}
 		if (array_key_exists('token', $values)) {
 			if (trim($values['token']) !== '') {
-				$this->auditLogger->log(Operation::AccountConnected-, 'User %s connected their Grist account at %s', [
+				$this->auditLogger->log(Operation::AccountConnected, 'User %s connected their Grist account at %s', [
 					'userId' => $this->userId,
 					'url' => $this->userConfig->getValueString($this->userId, Application::APP_ID, 'url'),
 				]);

@@ -27,6 +27,7 @@ class AuditLogger {
 	 * @param array<string, mixed> $parameters named values for the placeholders of $message, in order, optionally followed by more context
 	 */
 	public function log(Operation $operation, string $message, array $parameters = []): void {
+		$parameters = array_map(static fn (string|int|null $value): string|int => $value ?? '', $parameters);
 		$arguments = [$message, $parameters, false];
 		if (method_exists(CriticalActionPerformedEvent::class, 'getOperation')) {
 			$arguments[] = $operation->value;
