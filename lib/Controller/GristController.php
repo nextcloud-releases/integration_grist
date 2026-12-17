@@ -10,6 +10,8 @@ declare(strict_types=1);
 namespace OCA\IntegrationGrist\Controller;
 
 use OCA\IntegrationGrist\AppInfo\Application;
+use OCA\IntegrationGrist\AuditLog\AuditLogger;
+use OCA\IntegrationGrist\AuditLog\Operation;
 use OCA\IntegrationGrist\Service\UtilsService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -27,6 +29,7 @@ class GristController extends Controller {
 		IRequest $request,
 		private IUserConfig $userConfig,
 		private UtilsService $utilsService,
+		private AuditLogger $auditLogger,
 		private ?string $userId,
 	) {
 		parent::__construct($AppName, $request);
@@ -66,6 +69,18 @@ class GristController extends Controller {
 				$this->utilsService->setEncryptedUserValueString($this->userId, $key, trim($value));
 			} else {
 				$this->userConfig->setValueString($this->userId, Application::APP_ID, $key, trim($value, " /\n\r\t\v\x00") . '/');
+			}
+		}
+		if (array_key_exists('token', $values)) {
+			if (trim($values['token']) !== '') {
+				$this->auditLogger->log(Operation::AccountConnected, 'User %s connected their Grist account at %s', [
+					'userId' => $this->userId,
+					'url' => $this->userConfig->getValueString($this->userId, Application::APP_ID, 'url'),
+				]);
+			} else {
+				$this->auditLogger->log(Operation::AccountDisconnected, 'User %s disconnected their Grist account', [
+					'userId' => $this->userId,
+				]);
 			}
 		}
 
